@@ -27,8 +27,7 @@ useSeoMeta({
       <span class="text-main-100 text-3xl">
         Hello
         <span class="font-black text-white">
-          {{ user?.displayName ?? 'Admin' }} </span
-        >!
+          {{ user?.displayName ?? 'Admin' }} </span>!
       </span>
     </LinksSection>
 
