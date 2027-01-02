@@ -1,7 +1,9 @@
-from unittest.mock import ANY
+import functools
+from collections.abc import Callable
+from typing import Any
+from unittest.mock import ANY, MagicMock, patch
 
-import httpx
-import respx
+import httpx2
 
 from ...database import Competitors, Events, Results
 from .helpers import TestCaseWithDatabase
@@ -245,13 +247,47 @@ class TestUploadResult(TestCaseWithDatabase):
         self.assertEqual(new_result.type, "user-upload")
 
 
-class TestUploadURL(TestCaseWithDatabase):
-    @respx.mock
-    def test_problem_fetching_result(self) -> None:
-        mock_requests_get = respx.get("https://example.com/results").mock(
-            return_value=httpx.Response(500)
-        )
+def mock_http_get(
+    url: str,
+    response: httpx2.Response | None = None,
+    side_effect: Exception | None = None,
+) -> Callable[[Callable[[Any, MagicMock], None]], Callable[[Any], None]]:
+    """
+    Route requests made by httpx2.AsyncClient to a mock handler, which is
+    passed to the decorated test
+    """
 
+    def _handler(request: httpx2.Request) -> httpx2.Response:
+        assert request.method == "GET"
+        assert str(request.url) == url
+        if side_effect is not None:
+            raise side_effect
+        assert response is not None
+        return response
+
+    def decorator(
+        test: Callable[[Any, MagicMock], None],
+    ) -> Callable[[Any], None]:
+        @functools.wraps(test)
+        def wrapper(self: Any) -> None:
+            handler = MagicMock(side_effect=_handler)
+            real_client = httpx2.AsyncClient
+            with patch(
+                "httpx2.AsyncClient",
+                side_effect=lambda **kwargs: real_client(
+                    transport=httpx2.MockTransport(handler), **kwargs
+                ),
+            ):
+                test(self, handler)
+
+        return wrapper
+
+    return decorator
+
+
+class TestUploadURL(TestCaseWithDatabase):
+    @mock_http_get("https://example.com/results", response=httpx2.Response(500))
+    def test_problem_fetching_result(self, mock_requests_get: MagicMock) -> None:
         response = self.client.post(
             "/upload/url",
             json={
@@ -269,12 +305,8 @@ class TestUploadURL(TestCaseWithDatabase):
         )
         self.assertEqual(response.status_code, 500)
 
-    @respx.mock
-    def test_problem_invalid_url(self) -> None:
-        mock_requests_get = respx.get("https://example.com/results").mock(
-            side_effect=httpx.InvalidURL("")
-        )
-
+    @mock_http_get("https://example.com/results", side_effect=httpx2.InvalidURL(""))
+    def test_problem_invalid_url(self, mock_requests_get: MagicMock) -> None:
         response = self.client.post(
             "/upload/url",
             json={
@@ -290,12 +322,8 @@ class TestUploadURL(TestCaseWithDatabase):
         self.assertEqual(response.json(), {"detail": "Invalid URL"})
         self.assertEqual(response.status_code, 400)
 
-    @respx.mock
-    def test_request_problem(self) -> None:
-        mock_requests_get = respx.get("https://example.com/results").mock(
-            side_effect=httpx.HTTPError("")
-        )
-
+    @mock_http_get("https://example.com/results", side_effect=httpx2.HTTPError(""))
+    def test_request_problem(self, mock_requests_get: MagicMock) -> None:
         response = self.client.post(
             "/upload/url",
             json={
@@ -313,12 +341,11 @@ class TestUploadURL(TestCaseWithDatabase):
         )
         self.assertEqual(response.status_code, 500)
 
-    @respx.mock
-    def test_problem_processing_file(self) -> None:
-        mock_requests_get = respx.get("https://example.com/results").mock(
-            return_value=httpx.Response(200, text="<h2>Heading</h2>")
-        )
-
+    @mock_http_get(
+        "https://example.com/results",
+        response=httpx2.Response(200, text="<h2>Heading</h2>"),
+    )
+    def test_problem_processing_file(self, mock_requests_get: MagicMock) -> None:
         response = self.client.post(
             "/upload/url",
             json={

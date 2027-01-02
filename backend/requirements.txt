@@ -7,7 +7,7 @@ annotated-types==0.8.0
 anyio==4.16.0
     # via
     #   fastapi
-    #   httpx
+    #   httpx2
     #   starlette
     #   watchfiles
 asyncpg==0.32.0
@@ -17,10 +17,7 @@ beautifulsoup4==4.15.0
 black==26.10.1
     # via piccolo
 certifi==2026.11.20
-    # via
-    #   httpcore
-    #   httpx
-    #   requests
+    # via requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
 charset-normalizer==3.5.3
@@ -43,33 +40,35 @@ docstring-parser==0.18.0
     # via targ
 email-validator==2.4.0
     # via pydantic
-fastapi==0.165.0
+fastapi==0.170.10
     # via munro
-google-auth==2.63.1
+google-auth==2.63.7
     # via munro
 h11==0.16.0
     # via
-    #   httpcore
+    #   httpcore2
     #   uvicorn
-httpcore==1.0.9
-    # via httpx
+httpcore2==2.18.4 ; sys_platform != 'emscripten'
+    # via httpx2
 httptools==0.9.0
     # via uvicorn
-httpx==0.29.0
+httpx2==2.18.4
     # via munro
-icalendar==7.3.2
+httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
+    # via httpx2
+icalendar==7.3.3
     # via munro
 idna==3.20
     # via
     #   anyio
     #   email-validator
-    #   httpx
+    #   httpx2
     #   requests
 inflection==0.5.1
     # via piccolo
 jinja2==3.1.6
     # via piccolo
-lxml==6.2.0
+lxml==6.2.1
     # via munro
 markupsafe==3.0.4
     # via jinja2
@@ -81,7 +80,7 @@ packaging==26.4
     # via black
 pathspec==1.1.1
     # via black
-piccolo==1.39.0
+piccolo==1.40.0
     # via munro
 platformdirs==4.14.9
     # via black
@@ -113,6 +112,10 @@ starlette==1.10.0
     # via fastapi
 targ==0.7.0
     # via piccolo
+truststore==0.10.5 ; sys_platform != 'emscripten'
+    # via
+    #   httpcore2
+    #   httpx2
 typing-extensions==4.16.0
     # via
     #   anyio
@@ -133,7 +136,7 @@ tzdata==2026.6
     #   python-dateutil
 urllib3==2.8.0
     # via requests
-uvicorn==0.55.0
+uvicorn==0.58.0
     # via munro
 uvloop==0.23.0 ; sys_platform != 'win32'
     # via

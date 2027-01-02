@@ -12,32 +12,31 @@ requires-python = "==3.13.*"
 
 dependencies = [
   # fastapi
-  "fastapi~=0.165.0",
-  "uvicorn[standard]~=0.55.0",
+  "fastapi~=0.170.10",
+  "uvicorn[standard]~=0.58.0",
   "uvloop~=0.23.0; platform_system != 'Windows'",
 
   # database
-  "piccolo==1.39.0",
+  "piccolo==1.40.0",
   "asyncpg~=0.32.0",
 
   # results file parsing
   "beautifulsoup4~=4.15.0",
-  "lxml~=6.2.0",
+  "lxml~=6.2.1",
   "defusedxml~=0.7.1",
 
   # check firebase auth tokens
-  "google-auth~=2.63.1",
+  "google-auth~=2.63.7",
   "requests~=2.34",
 
-  "httpx~=0.29.0",    # make requests for results files
-  "icalendar~=7.3.2", # generate ical files
+  "httpx2~=2.18.4",   # make requests for results files
+  "icalendar~=7.3.3", # generate ical files
 ]
 optional-dependencies.dev = [
   "aiosqlite~=0.22.1",
-  "coverage~=7.17.5",
-  "mypy~=2.4.1",
-  "respx~=0.23.1",
-  "ruff~=0.17.6",
+  "coverage~=7.18.1",
+  "mypy~=2.5.0",
+  "ruff~=0.17.8",
   "types-beautifulsoup4~=4.12.0.20250516",
   "types-requests~=2.33.0.20261030",
 ]
