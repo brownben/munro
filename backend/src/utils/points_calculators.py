@@ -414,7 +414,7 @@ class LongAndShortBased(PointsCalculator):
     same file points and time share the same score.
     """
 
-    _start_values: ClassVar[dict[str, int]] = {"long": 100, "short": 80}
+    _start_values: ClassVar[dict[str, int]] = {"long": 100, "short": 80, "orange": 60}
 
     def __init__(self, scoring_method: str):
         if scoring_method.startswith("longShortFile"):
